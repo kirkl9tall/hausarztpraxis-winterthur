@@ -1,0 +1,130 @@
+/* ════════════════════════════════════════════════
+   StickyContactWidget — extracted from inline style
+   ════════════════════════════════════════════════ */
+
+.stickyWidget {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.10);
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-top: 1px solid #e8eef5;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .stickyWidget { display: none; }
+}
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 74px !important;
+  }
+}
+
+.widgetBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+}
+.btnPhone { background: #f0fdf4; color: #166534; }
+.btnPhone:hover { background: #dcfce7; }
+
+/* Composited pulse — transform + opacity on ::after (replaces box-shadow animation) */
+@keyframes pulseTermin {
+  0%   { transform: scale(1) translateZ(0);   opacity: 0.5; }
+  70%  { transform: scale(1.8) translateZ(0); opacity: 0;   }
+  100% { transform: scale(1.8) translateZ(0); opacity: 0;   }
+}
+.btnTermin {
+  position: relative;
+  background: var(--navy, #1e3a8a);
+  color: white;
+}
+.btnTermin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(30, 58, 138, 0.45);
+  animation: pulseTermin 2.2s ease-out infinite;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.btnTermin:hover::after { animation: none; opacity: 0; }
+
+.desktopPill { display: none; }
+
+@media (min-width: 1024px) {
+  .desktopPill {
+    position: fixed;
+    bottom: 32px;
+    right: 28px;
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .desktopPillBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border-radius: 50px;
+    font-family: var(--f-body, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+  .desktopPillBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.20);
+  }
+  @keyframes pilsPulse {
+    0%   { transform: scale(1) translateZ(0);   opacity: 0.5; }
+    70%  { transform: scale(1.7) translateZ(0); opacity: 0;   }
+    100% { transform: scale(1.7) translateZ(0); opacity: 0;   }
+  }
+  .desktopPillTermin {
+    position: relative;
+    background: var(--navy, #1e3a8a);
+    color: white;
+  }
+  .desktopPillTermin::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(30, 58, 138, 0.4);
+    animation: pilsPulse 2.4s ease-out infinite;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .desktopPillTermin:hover::after { animation: none; opacity: 0; }
+  .desktopPillPhone { background: white; color: #166534; border: 1.5px solid #bbf7d0; }
+  .desktopPillPhone:hover { background: #f0fdf4; }
+  .desktopPillEmail { background: white; color: #1e40af; border: 1.5px solid #bfdbfe; }
+  .desktopPillEmail:hover { background: #eff6ff; }
+}
