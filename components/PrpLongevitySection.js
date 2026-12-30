@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { SITE } from '@/data/siteData';
+import { SITE, OPENING, OPEN_DAYS } from '@/data/siteData';
 import { CalendarIcon } from './Icons';
 import { trackEvent } from '@/utils/analytics';
 
@@ -436,14 +436,12 @@ export default function PrpLongevitySection({ onOpenModal }) {
     'telephone': '+41 52 212 35 36',
     'image': 'https://hausarztpraxis-winterthur.ch/og-image.jpg',
     'priceRange': 'CHF',
-    'openingHoursSpecification': [
-      {
-        '@type': 'OpeningHoursSpecification',
-        'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        'opens': '08:30',
-        'closes': '18:00'
-      }
-    ],
+    'openingHoursSpecification': OPENING.map(([opens, closes]) => ({
+      '@type': 'OpeningHoursSpecification',
+      'dayOfWeek': OPEN_DAYS.map((d) => d.day),
+      opens,
+      closes
+    })),
     'address': {
       '@type': 'PostalAddress',
       'streetAddress': 'Eichgutstrasse 1',
