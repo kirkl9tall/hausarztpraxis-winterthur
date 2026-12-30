@@ -27,63 +27,42 @@ const GONE_PATTERNS = [
   /^\/xmlrpc\.php$/i,
 ];
 
+/* Permanent redirect to another address on this site */
+function moved(request, pathname, dropParam) {
+  const url = new URL(request.url);
+  url.pathname = pathname;
+  if (dropParam) url.searchParams.delete(dropParam);
+  return NextResponse.redirect(url, 301);
+}
+
 export function middleware(request) {
-  const { pathname, searchParams } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const fullPath = new URL(request.url).pathname;
+  const pathname = fullPath.replace(/(.)\/+$/, '$1');
 
   // 1. Return HTTP 410 Gone for historical WordPress URLs that have no replacement
-  for (const pattern of GONE_PATTERNS) {
-    if (pattern.test(pathname)) {
-      return new NextResponse(null, {
-        status: 410,
-        statusText: 'Gone',
-        headers: {
-          'X-Robots-Tag': 'noindex, nofollow',
-          'Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400',
-        },
-      });
-    }
+  if (GONE_PATTERNS.some((pattern) => pattern.test(pathname))) {
+    return new NextResponse(null, {
+      status: 410,
+      statusText: 'Gone',
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400',
+      },
+    });
   }
 
-  // 2. Redirect legacy emergency / walk-in routes to Akutsprechstunde (301 Permanent)
-  if (
-    pathname === '/leistungen/notfallpraxis-walk-in' ||
-    pathname === '/leistungen/notfallpraxis-walk-in/' ||
-    pathname === '/leistungen/walk-in-notfall' ||
-    pathname === '/leistungen/walk-in-notfall/' ||
-    pathname === '/notfallpraxis-walk-in' ||
-    pathname === '/notfallpraxis-walk-in/' ||
-    pathname === '/walk-in' ||
-    pathname === '/walk-in/' ||
-    pathname === '/notfall' ||
-    pathname === '/notfall/'
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/leistungen/akutsprechstunde';
-    return NextResponse.redirect(url, 301);
-  }
+  // 2. WordPress search (?s=...) and pagination (?_page=2)
+  if (searchParams.has('s')) return moved(request, '/', 's');
+  if (searchParams.has('_page')) return moved(request, '/', '_page');
 
-  // 3. Strip WordPress search query params (?s=...)
-  if (searchParams.has('s')) {
-    const url = request.nextUrl.clone();
-    url.searchParams.delete('s');
-    url.pathname = '/';
-    return NextResponse.redirect(url, 301);
-  }
-
-  // 3. Strip WordPress pagination query params (?_page=2)
-  if (searchParams.has('_page')) {
-    const url = request.nextUrl.clone();
-    url.searchParams.delete('_page');
-    url.pathname = '/';
-    return NextResponse.redirect(url, 301);
-  }
+  // 3. No slash at the end
+  if (pathname !== fullPath) return moved(request, pathname);
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    // Match all paths except static files, images, and _next
-    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
-  ],
+  // Everything except static files
+  matcher: ['/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };

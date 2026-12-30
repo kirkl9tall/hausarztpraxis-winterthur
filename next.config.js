@@ -1,168 +1,103 @@
+/** Old addresses and their new one. Each goes there in a single step.
+    ":rest*" also covers everything below the address.
+    nginx on the server has rules of its own for some of these addresses. They answer first. */
+const BOOKING = 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking';
+const MOVED = [
+  // Verkehrsmedizin
+  ['/verkehrsmed', '/verkehrsmedizin'],
+  ['/verkeh', '/verkehrsmedizin'],
+  ['/winterthur/verkehrsmedizin', '/verkehrsmedizin'],
+  ['/leistungen/verkehrsmedizin', '/verkehrsmedizin'],
+  ['/leistungen/fahreignungsabklaerung', '/verkehrsmedizin'],
+
+  // Check-up: one page instead of two
+  ['/leistungen/check-ups', '/leistungen/vorsorge-checkup'],
+
+  // Doctors
+  ['/doctor/dr-med-jamil-alsaaydeh-facharzt-urologie-fmh/:rest*', '/team/dr-jamil-alsaaydeh'],
+  ['/doctor/dr-a-abuawad-dipl-arzt-allgemeinmedizin-fmh/:rest*', '/team/dipl-arzt-awad-abuawad'],
+  ['/:slug(doctor|praxis-team|Abteilung)/:rest*', '/team'],
+
+  // Services
+  ['/:base(service|leistungen-alt)/urologie/:rest*', '/leistungen/urologie'],
+  ['/leistungen-alt/:slug(vasektomie|beschneidung)/:rest*', '/leistungen/beschneidung-vasektomie'],
+  ['/:base(leistungen|leistungen-alt)/:slug(notfallpraxis-walk-in|walk-in-notfall|notfall|walk-in)/:rest*', '/leistungen/akutsprechstunde'],
+  ['/:slug(notfallpraxis-walk-in|walk-in|notfall)/:rest*', '/leistungen/akutsprechstunde'],
+  ['/:slug(service|leistungen-unserer-praxis|leistungen-alt|hauseigene-apotheke)/:rest*', '/leistungen'],
+
+  // Base pages
+  ['/home/:rest*', '/'],
+  ['/kontakt/:rest*', '/#contact'],
+  ['/kontakt-impressum/:rest*', '/impressum'],
+
+  // Old WordPress sitemaps
+  ['/:file(sitemap_index|page-sitemap|post-sitemap|service-sitemap|doctor-sitemap|author-sitemap|category-sitemap|gallery-item-sitemap|gallery-item-type-sitemap|page|post|post_service|post_doctor|post_gallery-item|post_faq|post_testimonial|taxonomy_category|taxonomy_gallery-item-type).xml', '/sitemap.xml'],
+];
+
+/* Photos that got a new name */
+const MOVED_IMAGES = [
+  ['/banner.webp', '/images/praxis/empfang-hausarztpraxis-winterthur.webp'],
+  ['/images/praxis/:name(Empfang|1x).webp', '/images/praxis/empfang-hausarztpraxis-winterthur.webp'],
+  ['/images/team/Dr.%20Awad.webp', '/images/team/awad-abuawad.webp'],
+  ['/images/team/Dr.-med.-Jamil-Alsaaydeh.webp', '/images/team/jamil-alsaaydeh.webp'],
+  ['/images/team/Dr%20Mohamed%20Kassar.webp', '/images/team/mohammad-kassar.webp'],
+  ['/images/services/Herzuntersuchung.webp', '/images/services/ekg-elektroden.webp'],
+  ['/images/services/Labor.webp', '/images/services/labor-blutproben.webp'],
+  ['/images/services/Lungenuntersuchungen.webp', '/images/services/lungen-abhoeren.webp'],
+  ['/images/services/Eisenmangel.webp', '/images/services/eiseninfusion-tropf.webp'],
+  ['/images/services/Urologie.webp', '/images/team/jamil-alsaaydeh.webp'],
+  ['/logo.png', '/images/logo.webp'],
+  ['/images/logo.png', '/images/logo.webp'],
+];
+const RULES = [...MOVED, ...MOVED_IMAGES];
+
+const HOST = 'https://hausarztpraxis-winterthur.ch';
+const WWW = [{ type: 'host', value: 'www.hausarztpraxis-winterthur.ch' }];
+
+/* Only what the site needs: Analytics (after consent) and the map (after a click) */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: https:",
+  "connect-src 'self' https:",
+  'frame-src https://maps.google.com https://www.google.com',
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const SECURITY_HEADERS = [
+  { key: 'Content-Security-Policy', value: CSP },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()' },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: false,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'praxis-seefeld.ch',
-        pathname: '/wp-content/**',
-      },
-    ],
+  /* middleware.js removes the slash, so an old address with a slash also needs one step only */
+  skipTrailingSlashRedirect: true,
+  poweredByHeader: false,
+  images: { deviceSizes: [320, 420, 640, 768, 1024, 1200], imageSizes: [96, 128, 256, 384] },
+  async headers() {
+    return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },
-
-  /* ── www → non-www redirect (Canonical-Domain) ── */
   async redirects() {
     return [
-      {
-        source: '/verkehrsmed',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/verkehrsmed/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/verkeh',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/verkeh/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/winterthur/verkehrsmedizin',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/winterthur/verkehrsmedizin/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/leistungen/verkehrsmedizin',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/leistungen/verkehrsmedizin/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/leistungen/fahreignungsabklaerung',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/leistungen/fahreignungsabklaerung/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/verkehrsmedizin/',
-        destination: '/verkehrsmedizin',
-        permanent: true,
-      },
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'www.hausarztpraxis-winterthur.ch' }],
-        destination: 'https://hausarztpraxis-winterthur.ch/:path*',
-        permanent: true, // 301 redirect
-      },
-
-      // Base pages & Contact redirects
-      { source: '/home', destination: '/', permanent: true },
-      { source: '/home/:path*', destination: '/', permanent: true },
-      { source: '/kontakt', destination: '/#contact', permanent: true },
-      { source: '/kontakt/:path*', destination: '/#contact', permanent: true },
-      { source: '/kontakt-impressum/:path*', destination: '/impressum', permanent: true },
-      { source: '/impressum/', destination: '/impressum', permanent: true },
-      { source: '/datenschutz/', destination: '/datenschutz', permanent: true },
-      { source: '/cookies/', destination: '/cookies', permanent: true },
-      { source: '/make-an-appointment', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/make-an-appointment/:path*', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/termin', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/termin/:path*', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/termin-buchen', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/termin-buchen/:path*', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/booking', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-      { source: '/booking/:path*', destination: 'https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking', permanent: false },
-
-      // Team & Doctor profiles
-      { source: '/doctor/dr-med-jamil-alsaaydeh-facharzt-urologie-fmh', destination: '/team/dr-jamil-alsaaydeh', permanent: true },
-      { source: '/doctor/dr-med-jamil-alsaaydeh-facharzt-urologie-fmh/:path*', destination: '/team/dr-jamil-alsaaydeh', permanent: true },
-      { source: '/doctor/dr-a-abuawad-dipl-arzt-allgemeinmedizin-fmh', destination: '/team/dipl-arzt-awad-abuawad', permanent: true },
-      { source: '/doctor/dr-a-abuawad-dipl-arzt-allgemeinmedizin-fmh/:path*', destination: '/team/dipl-arzt-awad-abuawad', permanent: true },
-      { source: '/doctor/dr-raja-rahmani-praxisleitung', destination: '/#team', permanent: true },
-      { source: '/doctor/dr-raja-rahmani-praxisleitung/:path*', destination: '/#team', permanent: true },
-      { source: '/doctor/:path*', destination: '/#team', permanent: true },
-      { source: '/praxis-team', destination: '/#team', permanent: true },
-      { source: '/praxis-team/:path*', destination: '/#team', permanent: true },
-      { source: '/Abteilung/:path*', destination: '/#team', permanent: true },
-      { source: '/team', destination: '/#team', permanent: true },
-      { source: '/team/', destination: '/#team', permanent: true },
-
-      // Services redirects
-      { source: '/leistungen', destination: '/#services', permanent: true },
-      { source: '/leistungen/', destination: '/#services', permanent: true },
-      { source: '/service/urologie', destination: '/leistungen/urologie', permanent: true },
-      { source: '/service/urologie/:path*', destination: '/leistungen/urologie', permanent: true },
-      { source: '/leistungen-alt/urologie', destination: '/leistungen/urologie', permanent: true },
-      { source: '/leistungen-alt/urologie/:path*', destination: '/leistungen/urologie', permanent: true },
-      { source: '/leistungen-alt/vasektomie', destination: '/leistungen/beschneidung-vasektomie', permanent: true },
-      { source: '/leistungen-alt/vasektomie/:path*', destination: '/leistungen/beschneidung-vasektomie', permanent: true },
-      { source: '/leistungen-alt/beschneidung', destination: '/leistungen/beschneidung-vasektomie', permanent: true },
-      { source: '/leistungen-alt/beschneidung/:path*', destination: '/leistungen/beschneidung-vasektomie', permanent: true },
-      { source: '/leistungen/notfallpraxis-walk-in', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen/notfallpraxis-walk-in/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen/walk-in-notfall', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen/walk-in-notfall/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/notfallpraxis-walk-in', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/notfallpraxis-walk-in/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/walk-in', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/walk-in/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/notfall', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/notfall/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen-alt/notfall', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen-alt/notfall/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen-alt/walk-in', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/leistungen-alt/walk-in/:path*', destination: '/leistungen/akutsprechstunde', permanent: true },
-      { source: '/service/:path*', destination: '/#services', permanent: true },
-      { source: '/leistungen-unserer-praxis', destination: '/#services', permanent: true },
-      { source: '/leistungen-unserer-praxis/:path*', destination: '/#services', permanent: true },
-      { source: '/leistungen-alt', destination: '/#services', permanent: true },
-      { source: '/leistungen-alt/:path*', destination: '/#services', permanent: true },
-      { source: '/hauseigene-apotheke', destination: '/#services', permanent: true },
-      { source: '/hauseigene-apotheke/:path*', destination: '/#services', permanent: true },
-
-      // Old WordPress sitemaps → new sitemap
-      { source: '/sitemap_index.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/page-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/service-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/doctor-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/author-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/category-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/gallery-item-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/gallery-item-type-sitemap.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/page.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post_service.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post_doctor.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post_gallery-item.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post_faq.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/post_testimonial.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/taxonomy_category.xml', destination: '/sitemap.xml', permanent: true },
-      { source: '/taxonomy_gallery-item-type.xml', destination: '/sitemap.xml', permanent: true },
+      /* Not permanent: the booking address belongs to another company */
+      { source: '/:slug(termin|termin-buchen|booking|make-an-appointment)/:rest*', destination: BOOKING, permanent: false },
+      ...RULES.map(([source, to]) => ({ source, has: WWW, destination: `${HOST}${to}`, permanent: true })),
+      { source: '/:path*', has: WWW, destination: `${HOST}/:path*`, permanent: true },
+      ...RULES.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
 };
 
 module.exports = nextConfig;
-
