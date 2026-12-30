@@ -1,144 +1,82 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { SITE, NAV_LINKS } from '@/data/siteData';
-import { trackEvent } from '@/utils/analytics';
-import {
-  MapPinIcon, ClockIcon, CloseIcon, MenuIcon,
-  FacebookIcon, InstagramIcon, GoogleIcon
-} from '@/components/Icons';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SITE, PHONES, NAV_LINKS } from '@/data/siteData';
+import { ClockIcon, MapPinIcon, PhoneIcon, MenuIcon, CloseIcon } from '@/components/Icons';
 
+/* Contact bar and menu, the same on every page */
 export default function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const handleNavClick = (e, id) => {
-    e.currentTarget?.blur?.();
-    setMenuOpen(false);
-    if (typeof window !== 'undefined') {
-      if (window.location.pathname === '/' || window.location.pathname === '') {
-        const el = document.getElementById(id);
-        if (el) {
-          e.preventDefault();
-          el.scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-      }
-    }
+  const path = usePathname();
+  /* The menu entry of the open page. Urologie and Kardiologie have an entry of their own. */
+  const current = (href) => {
+    if (path === href) return 'page';
+    if (NAV_LINKS.some((l) => l.href === path)) return undefined;
+    if (path.startsWith(`${href}/`) || (href === '/leistungen' && path === '/verkehrsmedizin')) return 'true';
+    return undefined;
   };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtnRef = useRef(null);
+
+  /* Escape closes the phone menu and puts the focus back on its button */
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuBtnRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+  const phones = Object.values(PHONES).map((p) => (
+    <a key={p.line} href={`tel:${p.tel}`}><PhoneIcon size={16} /> {p.label} {p.number}</a>
+  ));
 
   return (
-    <header
-      role="banner"
-      className={`siteHeader ${scrolled ? 'headerScrolled' : ''}`}
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 9999,
-        width: '100%',
-        background: 'transparent',
-      }}
-    >
-      {/* ══════════ TOP BAR ══════════ */}
-      <div className={`topBar ${scrolled ? 'topBarHidden' : ''}`}>
-        <div className="topBarInner">
-          <div className="topBarLeft">
-            <span className="topBarItem"><ClockIcon size={16} /> {SITE.hours}</span>
-            <span className="topBarItem"><MapPinIcon size={16} /> {SITE.address}</span>
-          </div>
-          <div className="topBarSocial">
-            <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon /></a>
-            <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon /></a>
-            <a href={SITE.googleReviewUrl} target="_blank" rel="noopener noreferrer" aria-label="Google Bewertung"><GoogleIcon /></a>
-          </div>
+    <header className="siteHeader" data-area="header">
+      <div className="topBar">
+        <div className="wrap">
+          <span><ClockIcon size={16} /> {SITE.hoursFull}</span>
+          <span className="topBarAddress"><MapPinIcon size={16} /> {SITE.address}</span>
+          <div className="topBarPhones">{phones}</div>
         </div>
       </div>
 
-      {/* ══════════ NAVBAR ══════════ */}
-      <nav className={`navbar ${scrolled ? 'navbarScrolled' : ''}`}>
-        <div className="navInner">
-          <a href="/#hero" className="navLogo" onClick={(e) => handleNavClick(e, 'hero')}>
-            <Image
-              src={SITE.logoUrl}
-              alt="Hausarztpraxis Winterthur"
-              className="navLogoImg"
-              width={280}
-              height={60}
-              priority
-            />
-          </a>
+      <nav className="navbar" aria-label="Hauptnavigation">
+        <div className="wrap navInner">
+          <Link href="/" className="navLogo" onClick={closeMenu}>
+            <Image src={SITE.logoUrl} alt={`${SITE.name} – Startseite`} width={400} height={86} sizes="400px" priority />
+          </Link>
           <div className="navLinks">
             {NAV_LINKS.map((l) => (
-              <a
-                key={l.id}
-                href={`/#${l.id}`}
-                className="navLink"
-                onClick={(e) => handleNavClick(e, l.id)}
-              >
-                {l.label}
-              </a>
+              <Link key={l.href} href={l.href} className="navLink" aria-current={current(l.href)}>{l.label}</Link>
             ))}
-            <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btnPrimary"
-              style={{ padding: '10px 24px', fontSize: 14 }}
-              onClick={(e) => {
-                e.currentTarget?.blur?.();
-                trackEvent('click_book_appointment', { source: 'nav' });
-              }}
-            >
-              Termin buchen
-            </a>
+            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btnBook">Termin buchen</a>
           </div>
           <button
-            className="mobileMenuBtn"
-            onClick={(e) => {
-              e.currentTarget?.blur?.();
-              setMenuOpen(!menuOpen);
-            }}
+            ref={menuBtnRef}
+            type="button"
+            className="menuBtn"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
             aria-label={menuOpen ? 'Menü schliessen' : 'Menü öffnen'}
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
         {menuOpen && (
-          <div className="mobileMenu">
+          <div id="mobile-menu" className="mobileMenu">
             {NAV_LINKS.map((l) => (
-              <a
-                key={l.id}
-                href={`/#${l.id}`}
-                className="mobileMenuItem"
-                onClick={(e) => handleNavClick(e, l.id)}
-              >
-                {l.label}
-              </a>
+              <Link key={l.href} href={l.href} className="mobileMenuItem" aria-current={current(l.href)} onClick={closeMenu}>{l.label}</Link>
             ))}
-            <div style={{ paddingTop: 16 }}>
-              <a
-                href={SITE.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btnPrimary"
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={() => {
-                  trackEvent('click_book_appointment', { source: 'nav_mobile' });
-                  setMenuOpen(false);
-                }}
-              >
-                Termin buchen
-              </a>
-            </div>
+            <p>{SITE.hours}<br />{SITE.closed}<br />{SITE.hoursNote}</p>
+            <div className="mobileMenuPhones">{phones}</div>
+            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btnBook">Termin buchen</a>
           </div>
         )}
       </nav>
