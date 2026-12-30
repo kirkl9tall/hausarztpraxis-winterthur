@@ -2,7 +2,7 @@ import { noBreak } from '@/utils/noBreak';
 import Link from 'next/link';
 import { SITE } from '@/data/siteData';
 import { ARTICLES, TOPICS, NEWS } from '@/data/articles';
-import { CLINIC_ID, breadcrumb } from '@/data/clinicSchema';
+import { CLINIC, breadcrumb } from '@/data/clinicSchema';
 import { pageMeta } from '@/data/pageMeta';
 import JsonLd from '@/components/JsonLd';
 import PageHead from '@/components/PageHead';
@@ -25,7 +25,7 @@ const blogSchema = {
   name: 'Ratgeber',
   description: INTRO,
   inLanguage: 'de-CH',
-  publisher: { '@id': CLINIC_ID },
+  publisher: CLINIC,
   blogPost: ARTICLES.map((a) => ({
     '@type': 'BlogPosting',
     '@id': `${SITE.url}/ratgeber/${a.slug}#article`,

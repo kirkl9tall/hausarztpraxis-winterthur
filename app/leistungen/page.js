@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { SITE } from '@/data/siteData';
 import { SERVICES_INTRO, SERVICE_GROUPS, serviceHref } from '@/data/services';
 import { SERVICE_TEXTS } from '@/data/serviceTexts';
-import { CLINIC_ID, breadcrumb } from '@/data/clinicSchema';
+import { CLINIC, breadcrumb } from '@/data/clinicSchema';
 import { pageMeta } from '@/data/pageMeta';
 import JsonLd from '@/components/JsonLd';
 import PageHead from '@/components/PageHead';
@@ -23,7 +23,7 @@ const pageSchema = {
   name: 'Leistungen in Winterthur',
   description: SERVICES_INTRO,
   inLanguage: 'de-CH',
-  about: { '@id': CLINIC_ID },
+  about: CLINIC,
   mainEntity: {
     '@type': 'OfferCatalog',
     name: 'Leistungen',
