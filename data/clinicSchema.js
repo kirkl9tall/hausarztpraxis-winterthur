@@ -34,7 +34,8 @@ export const CLINIC_FULL = {
   logo: `${SITE.url}${SITE.logoUrl}`,
   image: `${SITE.url}/og-image.jpg`,
   medicalSpecialty: ['https://schema.org/PrimaryCare', 'https://schema.org/Urologic', 'https://schema.org/Cardiovascular'],
-  hasMap: SITE.mapsLink,
+  hasMap: SITE.googleBusiness,
+  sameAs: [SITE.facebook, SITE.instagram],
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'Urologie',

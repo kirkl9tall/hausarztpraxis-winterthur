@@ -38,9 +38,9 @@
 .topBar .wrap { display: flex; align-items: center; gap: 28px; height: 40px; white-space: nowrap; }
 .topBar span, .topBar a { display: inline-flex; align-items: center; gap: 8px; }
 .topBar svg { flex: none; }
-.topBarPhones { display: flex; gap: 24px; margin-left: auto; }
-.topBar a { height: 40px; font-weight: 600; }
-.topBar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.topBar .social { margin-left: auto; }
+.topBar .social a { width: 44px; height: 40px; }
+.topBar .social a:last-child { margin-right: -12px; }
 .topBar :focus-visible { outline-color: #fff; outline-offset: -3px; }
 .navInner { display: flex; align-items: stretch; justify-content: space-between; gap: 24px; min-height: 78px; }
 .navLogo { display: flex; align-items: center; }
@@ -60,6 +60,13 @@
 .mobileMenu p { padding: 18px 0 8px; color: var(--text-light); }
 .mobileMenuPhones { display: grid; margin-bottom: 16px; }
 .mobileMenuPhones a { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 650; color: var(--navy); }
+
+/* Facebook, Instagram, Google */
+.social { display: flex; gap: 4px; }
+.social a { display: grid; place-items: center; width: 44px; height: 44px; transition: background-color .2s, color .2s; }
+.topBar .social a:hover, .footer .social a:hover { background: var(--sky-bright); color: var(--navy-dark); }
+.mobileMenu .social { margin: 0 0 14px -12px; color: var(--navy); }
+.footer .social { margin: 14px 0 0 -12px; }
 
 /* Today: the green dot of the logo */
 .today { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 650; }
@@ -267,7 +274,7 @@ main { overflow-x: clip; }
   .prose:not(.proseSingle) .urgent { margin-left: calc((100% - clamp(24px, 4vw, 64px)) / 3 + clamp(24px, 4vw, 64px) - clamp(22px, 3vw, 32px)); }
 }
 
-@media (max-width: 1500px) { .topBarAddress.topBarAddress { display: none; } }
+@media (max-width: 1240px) { .topBarAddress.topBarAddress { display: none; } }
 
 @media (max-width: 1120px) {
   .topBar, .navLinks { display: none; }

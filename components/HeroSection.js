@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { SITE } from '@/data/siteData';
 import { TEAM } from '@/data/team';
 import ContactActions from '@/components/ContactActions';
-import OpeningClock from '@/components/OpeningClock';
+import LogoMark from '@/components/LogoMark';
 
 const doctor = (slug) => TEAM.find((d) => d.slug === slug);
 
 /* The cross of the logo, built from the practice itself: three consultations, the reception and
-   the opening hours in the middle. Each label sits in the free corner next to its photo. */
+   the sign of the logo in the middle. Each label sits in the free corner next to its photo. */
 const ARMS = [
   { side: 'Top', href: '/hausarzt-winterthur', doctor: doctor('dipl-arzt-awad-abuawad') },
   { side: 'Right', href: '/leistungen/kardiologie', doctor: doctor('dr-med-mohammad-kassar') },
@@ -27,10 +27,7 @@ export default function HeroSection() {
         </div>
 
         <div className="cross">
-          <div className="crossCenter">
-            <h2 className="srOnly">Öffnungszeiten</h2>
-            <OpeningClock />
-          </div>
+          <div className="crossCenter"><LogoMark /></div>
           {ARMS.map(({ side, href, doctor: d }) => (
             <div key={side} className={`arm arm${side}`}>
               <div className="armPhoto"><Image src={d.photo} alt="" fill priority sizes={SIZES} quality={85} /></div>

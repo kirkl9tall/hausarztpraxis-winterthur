@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE, PHONES, NAV_LINKS } from '@/data/siteData';
+import SocialLinks from '@/components/SocialLinks';
 import { ClockIcon, MapPinIcon, PhoneIcon, MenuIcon, CloseIcon } from '@/components/Icons';
 
 /* Contact bar and menu, the same on every page */
@@ -42,7 +43,7 @@ export default function SiteHeader() {
         <div className="wrap">
           <span><ClockIcon size={16} /> {SITE.hoursFull}</span>
           <span className="topBarAddress"><MapPinIcon size={16} /> {SITE.address}</span>
-          <div className="topBarPhones">{phones}</div>
+          <SocialLinks />
         </div>
       </div>
 
@@ -76,6 +77,7 @@ export default function SiteHeader() {
             ))}
             <p>{SITE.hours}<br />{SITE.closed}<br />{SITE.hoursNote}</p>
             <div className="mobileMenuPhones">{phones}</div>
+            <SocialLinks />
             <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btnBook">Termin buchen</a>
           </div>
         )}

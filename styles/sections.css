@@ -23,20 +23,20 @@
 .armBottom img { object-position: 60% 50%; }
 .crossCenter { grid-area: 2 / 2; }
 
-/* The opening hours as a clock: a block for each hour, lit one after the other */
-.clock { position: relative; display: grid; place-items: center; height: 100%; background: var(--navy); color: #fff; }
-.clock svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.clock path { fill: none; stroke: #2f5390; stroke-width: 13; }
-.clock .clockOpen { stroke: var(--sky-bright); animation: lit .5s calc(.55s + var(--i) * .09s) both; }
-@keyframes lit { from { stroke: #2f5390; } }
-.clockDot { fill: #3ddb7e; stroke: var(--navy); stroke-width: 4; }
-.clockText { position: relative; display: grid; gap: .8cqw; justify-items: center; }
-.clockText ul { display: flex; gap: 1.3cqw; }
-.clockText li { position: relative; }
-.clockText abbr { font-size: min(4.3cqw, 1.9rem); font-weight: 750; line-height: 1.1; letter-spacing: -.02em; }
-.clockText p { display: grid; font-size: clamp(.68rem, 2.55cqw, 1.1rem); font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.clockText .today { position: absolute; left: 50%; bottom: 100%; font-size: 0; transform: translateX(-50%); }
-.clockText .today::before { width: 1.5cqw; height: 1.5cqw; }
+/* The sign of the logo, put together from its blocks */
+.crossCenter { display: grid; place-items: center; overflow: hidden; background: #fff; }
+.logoMark { width: 68%; height: auto; overflow: visible; }
+.markNavy { fill: #1f3a75; }
+.markSky { fill: var(--sky-bright); }
+.markDot { fill: #1fb84a; transform-box: fill-box; transform-origin: center; }
+.logoMark path { animation: mark .9s var(--ease) backwards; }
+.logoMark .markDown { --from: translateY(-1200px); animation-delay: .35s; }
+.logoMark .markRight { --from: translateX(-1500px); animation-delay: .5s; }
+.logoMark .markUp { --from: translateY(1200px); animation-delay: .65s; }
+.logoMark .markLeft { --from: translateX(900px); animation-delay: .8s; }
+.logoMark .markDot { animation: dot .5s 1.4s var(--ease) backwards; }
+@keyframes mark { from { transform: var(--from); } }
+@keyframes dot { from { transform: scale(0); } }
 
 /* Each label stands in the free corner, clockwise next to its photo */
 .armLabel { display: flex; flex-direction: column; padding: 4px 12px; line-height: 1.35; font-size: .975rem; color: var(--text-light); }

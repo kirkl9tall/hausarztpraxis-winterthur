@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { SITE, PHONES, OPEN_DAYS, OPENING, NAV_LINKS, LOCAL_LINKS, FOOTER_PARTNERS } from '@/data/siteData';
 import { SERVICE_PAGES } from '@/data/services';
 import { TEAM } from '@/data/team';
+import SocialLinks from '@/components/SocialLinks';
 import FooterGroup from '@/components/FooterGroup';
 import { CookieSettingsButton } from '@/components/CookieConsent';
 import { PhoneIcon, MailIcon, MapPinIcon } from '@/components/Icons';
 
-/* No Facebook or Instagram: the practice has not named its accounts yet */
 const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 const WEEK = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const isOpen = (day) => OPEN_DAYS.some((d) => d.short === day);
@@ -38,6 +38,7 @@ export default function SiteFooter() {
               ))}
             </div>
             <p className="weekText">{SITE.hours}<br />{SITE.closed}<br />{SITE.hoursNote}</p>
+            <SocialLinks />
           </div>
 
           <div className="footerLinks">

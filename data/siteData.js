@@ -20,6 +20,10 @@ export const SITE = {
   hoursFull: `${HOURS} · ${CLOSED} · ${HOURS_NOTE}`,
   mapEmbed: 'https://maps.google.com/maps?q=Eichgutstrasse%201%2C%208400%20Winterthur&z=16&ie=UTF8&output=embed',
   mapsLink: 'https://www.google.com/maps/search/?api=1&query=Eichgutstrasse%201%2C%208400%20Winterthur',
+  /* Facebook and Instagram are the shared accounts of all Praxen Jerumed; the Google profile is Winterthur's own */
+  facebook: 'https://www.facebook.com/people/Praxen-Jerumed/61561645107988/',
+  instagram: 'https://www.instagram.com/praxenjerumed/',
+  googleBusiness: 'https://www.google.com/maps?cid=3431201059397173840',
   logoUrl: '/images/logo.webp',
 };
 
