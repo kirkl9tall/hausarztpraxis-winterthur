@@ -213,10 +213,23 @@
 .contactMap .openDays { grid-template-columns: auto auto; justify-content: space-between; align-items: center; }
 
 /* ── Partner ── */
-.partner { border-top: 1px solid var(--line); padding-block: 32px; }
-.partner .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(24px, 4vw, 56px); }
-.partner .wrap > div { flex: 1 1 300px; }
-.partner h2 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); margin-bottom: 6px; }
+/* Blush and rose, from the lettering of the partner's logo. The same colour on every Praxen Jerumed
+   website: this card is about aesthetics, not illness. Corners and button are those of this site. */
+.partner { padding-block: clamp(32px, 4vw, 56px); }
+.partnerCard { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 22px clamp(24px, 4vw, 56px);  padding: clamp(24px, 3.2vw, 48px); border-radius: 0; background: linear-gradient(105deg, #fbe3dd, #f4bfb6 62%, #eaa198); color: #4a2a2b; }
+.partnerCard::before, .partnerCard::after { content: ""; position: absolute; right: -90px; top: 50%; width: 380px; aspect-ratio: 1; margin-top: -190px; border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 50%; animation: breathe 7s ease-in-out infinite; }
+.partnerCard::after { right: -10px; width: 220px; margin-top: -110px; animation-delay: -3.5s; }
+@keyframes breathe { 50% { transform: scale(1.09); } }
+@media (prefers-reduced-motion: reduce) { .partnerCard::before, .partnerCard::after { animation: none; } }
+.partnerCard > * { position: relative; z-index: 1; }
+.partnerCard img { width: 132px; height: 132px; object-fit: contain; border-radius: 50%; background: #fff; }
+.partnerCard > div { flex: 1 1 300px; }
+.partnerCard h2 { margin-bottom: 6px; font-family: var(--f-head); font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); line-height: 1.25; color: #5c2327; }
+.partnerCard p { max-width: 60ch; margin: 0; color: #4a2a2b; }
+.partnerCard .btn { background: #7d2f33; border-color: #7d2f33; color: #fff; }
+.partnerCard .btn:hover { background: #fff; border-color: #fff; color: #7d2f33; }
+.partnerCard :focus-visible { outline-color: #5c2327; }
+@media (max-width: 700px) { .partnerCard .btn { width: 100%; justify-content: center; } }
 
 @media (max-width: 1000px) {
   .heroInner, .about .wrap, .contact .wrap, .blogTop, .faq .wrap { grid-template-columns: minmax(0, 1fr); }
@@ -263,5 +276,4 @@
   .tiles .tileText > :first-child { font-size: 1.125rem; }
   .tiles .tileText > p:not(.tileMeta) { display: none; }
   .contact dl > div { grid-template-columns: 1fr; }
-  .partner .btn { width: 100%; }
 }
