@@ -7,6 +7,7 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import CookieConsent from '@/components/CookieConsent';
+import ScrollMotion from '@/components/ScrollMotion';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
 
 /* The font is served from our own domain */
@@ -47,6 +48,7 @@ export default function RootLayout({ children }) {
         <a href="#main" className="skipLink">Zum Inhalt springen</a>
         <CookieConsent />
         <AnalyticsTracker />
+        <ScrollMotion />
         <SiteHeader />
         {children}
         <SiteFooter />

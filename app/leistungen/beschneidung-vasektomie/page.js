@@ -8,6 +8,7 @@ import JsonLd from '@/components/JsonLd';
 import PageHead from '@/components/PageHead';
 import ContactActions from '@/components/ContactActions';
 import DoctorLinks from '@/components/DoctorLinks';
+import FaqGrid from '@/components/FaqGrid';
 import BookingBox from '@/components/BookingBox';
 import { ServicePager } from '@/components/ServiceNav';
 
@@ -35,6 +36,12 @@ const schema = {
   provider: [CLINIC, { '@type': 'Physician', '@id': doctorId(doctor.slug), name: doctor.name }],
   areaServed: { '@type': 'City', name: 'Winterthur' },
 };
+
+const FAQS = [
+  { q: 'Ist der Eingriff schmerzhaft?', a: 'Dank moderner Lokalanästhetika ist der Eingriff selbst schmerzfrei. Nach dem Nachlassen der Betäubung kann es zu einem leichten Ziehen oder Wundschmerz kommen, der sich mit gängigen Schmerzmitteln (wie Paracetamol oder Ibuprofen) für 1–2 Tage zuverlässig kontrollieren lässt.' },
+  { q: 'Ab welchem Alter können Kinder beschnitten werden?', a: 'Ambulante Zirkumzisionen führen wir bei Neugeborenen und Säuglingen ebenso wie bei Kindern im Primarschulalter und Jugendlichen durch. Der ideale Zeitpunkt und die Betäubungsmethode werden individuell im Vorab-Gespräch festgelegt.' },
+  { q: 'Wie kann ich einen Termin für das Vorgespräch vereinbaren?', a: <>Sie können das Aufklärungsgespräch direkt online über unsere Terminvereinbarung buchen oder unsere urologische Sprechstunde unter <strong>052 551 00 49</strong> anrufen.</> },
+];
 
 export default function BeschneidungVasektomiePage() {
   return (
@@ -111,26 +118,7 @@ export default function BeschneidungVasektomiePage() {
 
         <section className="block">
           <h2>Häufige Fragen zu Beschneidung & Vasektomie (FAQ)</h2>
-          <div className="faqGrid">
-            <div>
-              <h3>Ist der Eingriff schmerzhaft?</h3>
-              <p>
-                Dank moderner Lokalanästhetika ist der Eingriff selbst schmerzfrei. Nach dem Nachlassen der Betäubung kann es zu einem leichten Ziehen oder Wundschmerz kommen, der sich mit gängigen Schmerzmitteln (wie Paracetamol oder Ibuprofen) für 1–2 Tage zuverlässig kontrollieren lässt.
-              </p>
-            </div>
-            <div>
-              <h3>Ab welchem Alter können Kinder beschnitten werden?</h3>
-              <p>
-                Ambulante Zirkumzisionen führen wir bei Neugeborenen und Säuglingen ebenso wie bei Kindern im Primarschulalter und Jugendlichen durch. Der ideale Zeitpunkt und die Betäubungsmethode werden individuell im Vorab-Gespräch festgelegt.
-              </p>
-            </div>
-            <div>
-              <h3>Wie kann ich einen Termin für das Vorgespräch vereinbaren?</h3>
-              <p>
-                Sie können das Aufklärungsgespräch direkt online über unsere Terminvereinbarung buchen oder unsere urologische Sprechstunde unter <strong>052 551 00 49</strong> anrufen.
-              </p>
-            </div>
-          </div>
+          <FaqGrid items={FAQS} />
         </section>
 
         <BookingBox title="Persönliche & diskrete Beratung vereinbaren" line="urologie" />

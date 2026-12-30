@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { SITE } from '@/data/siteData';
 import { TEAM } from '@/data/team';
 import ContactActions from '@/components/ContactActions';
-import OpenDays from '@/components/OpenDays';
+import OpeningClock from '@/components/OpeningClock';
 
 const doctor = (slug) => TEAM.find((d) => d.slug === slug);
 
@@ -29,7 +29,7 @@ export default function HeroSection() {
         <div className="cross">
           <div className="crossCenter">
             <h2 className="srOnly">Öffnungszeiten</h2>
-            <OpenDays />
+            <OpeningClock />
           </div>
           {ARMS.map(({ side, href, doctor: d }) => (
             <div key={side} className={`arm arm${side}`}>
