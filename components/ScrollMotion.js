@@ -12,7 +12,7 @@ const FROM_RIGHT = '.faqGrid > details, .prose:not(.proseSingle) > section > :no
 const BY_PLACE = [
   '.aboutText', '.aboutPhoto', '.aboutLanguages', '.blockStage', '.cells', '.blockDetails > div > div',
   '.prpCard', '.teamRow > li', '.teamList > li > *', '.tiles > .tile', '.tileLead', '.news',
-  '.contactText', '.contactMap', '.partner .wrap > *', '.booking', '.linkList > li', '.doctorLinks > li',
+  '.contactText', '.contactMap', '.partner .wrap > *', '.booking', '.linkList > li', '.doctorLinks > li', '.groupTeamHead', '.groupTeamList > li',
   '.rail', '.pager', '.longevityStrip', '.toc', '.proseSingle > section', '.legal > h2',
   '.footerTiles > *', '.footerAbout', '.footerLinks', '.footerPartners',
 ].join(', ');

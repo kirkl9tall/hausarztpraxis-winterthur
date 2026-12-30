@@ -16,6 +16,7 @@ import FaqGrid from '@/components/FaqGrid';
 import MapEmbed from '@/components/MapEmbed';
 import OpenDays from '@/components/OpenDays';
 import ContactActions from '@/components/ContactActions';
+import GroupTeam from '@/components/GroupTeam';
 
 export const metadata = pageMeta({
   title: 'Hausarztpraxis Winterthur | Hausarzt & Urologie',
@@ -104,6 +105,7 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <GroupTeam Heading="h3" />
         </div>
       </section>
 

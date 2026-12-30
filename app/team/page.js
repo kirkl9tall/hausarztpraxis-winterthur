@@ -6,6 +6,7 @@ import { pageMeta } from '@/data/pageMeta';
 import JsonLd from '@/components/JsonLd';
 import PageHead from '@/components/PageHead';
 import BookingBox from '@/components/BookingBox';
+import GroupTeam from '@/components/GroupTeam';
 
 export const metadata = pageMeta({
   title: 'Team: Hausarzt, Urologe & Kardiologe in Winterthur',
@@ -31,6 +32,7 @@ export default function TeamPage() {
             </li>
           ))}
         </ul>
+        <GroupTeam />
         <BookingBox />
       </div>
     </main>
